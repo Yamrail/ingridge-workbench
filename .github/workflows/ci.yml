@@ -1,0 +1,142 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Verify (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+
+    steps:
+      - name: Preserve LF line endings before checkout
+        shell: bash
+        run: git config --global core.autocrlf false
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Setup Rust toolchain (stable + clippy)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - name: Verify evidence/SHA256SUMS.txt integrity
+        shell: bash
+        run: |
+          python - << 'EOF'
+          import hashlib
+          import pathlib
+          import sys
+
+          root = pathlib.Path(".")
+          sums_path = root / "evidence/SHA256SUMS.txt"
+          lines = [l.strip() for l in sums_path.read_text(encoding="utf-8").splitlines() if l.strip()]
+          assert lines, "SHA256SUMS.txt is empty"
+
+          failures = []
+          for line in lines:
+              want, rel = line.split("  ", 1)
+              target = root / rel
+              if not target.is_file():
+                  failures.append(f"MISSING: {rel}")
+                  continue
+              got = hashlib.sha256(target.read_bytes()).hexdigest()
+              if got != want:
+                  failures.append(f"MISMATCH: {rel} (want={want}, got={got})")
+
+          if failures:
+              print("\n".join(failures), file=sys.stderr)
+              raise SystemExit(1)
+
+          print(f"OK: verified {len(lines)}/{len(lines)} pinned files in evidence/SHA256SUMS.txt")
+          EOF
+
+      - name: Verify DEP-02 zero-dependency and sanitization invariants
+        shell: bash
+        run: |
+          python - << 'EOF'
+          import pathlib
+          import subprocess
+          import sys
+          import tomllib
+
+          cargo = tomllib.loads(pathlib.Path("crates/yr-flange-validator/Cargo.toml").read_text(encoding="utf-8"))
+          assert cargo["package"]["license"] == "Apache-2.0", "Unexpected crate license"
+          deps = cargo.get("dependencies", {})
+          assert len(deps) == 0, f"DEP-02 violation: external dependencies found: {deps}"
+
+          lib_rs = pathlib.Path("crates/yr-flange-validator/src/lib.rs").read_text(encoding="utf-8")
+          assert "#![forbid(unsafe_code)]" in lib_rs, "Missing #![forbid(unsafe_code)] in lib.rs"
+
+          tracked = subprocess.check_output(["git", "ls-files"], text=True).splitlines()
+          forbidden_patterns = ["C:\\Users\\", "/working_dir/"]
+          leaks = []
+          for rel in tracked:
+              if rel.endswith(".exe") or rel.startswith("target/") or "/target/" in rel:
+                  leaks.append(f"FORBIDDEN_ARTIFACT: {rel}")
+                  continue
+              if rel == ".github/workflows/ci.yml":
+                  continue
+              text = pathlib.Path(rel).read_text(encoding="utf-8", errors="ignore")
+              for pat in forbidden_patterns:
+                  if pat in text:
+                      leaks.append(f"PATH_LEAK ({pat}): {rel}")
+
+          if leaks:
+              print("\n".join(leaks), file=sys.stderr)
+              raise SystemExit(1)
+
+          print(f"OK: DEP-02 (0 deps), unsafe_code forbidden, 0 leaks across {len(tracked)} tracked files")
+          EOF
+
+      - name: Rust clippy, unit tests, and release build
+        working-directory: crates/yr-flange-validator
+        shell: bash
+        run: |
+          cargo clippy --all-targets -- -D warnings
+          cargo test
+          cargo build --release
+
+      - name: Phase 1 parity (Python oracle vs Rust release binary)
+        shell: bash
+        run: python tests/run_parity_v1.py
+
+      - name: Phase 2 parity (EXP-01 + bash -n differential + Ingridge adapter)
+        shell: bash
+        run: |
+          python tests/run_phase2_parity.py
+          python - << 'EOF'
+          import json
+          import os
+          import pathlib
+
+          report = json.loads(pathlib.Path("evidence/phase2_parity_report.json").read_text(encoding="utf-8"))
+          assert report["total_vectors"] == 15 and report["matched"] == 15, report
+          checks = report["bash_differential_checks"]
+          assert len(checks) == 9, f"Expected 9 bash differential checks, got {len(checks)}"
+          assert all(not c["fail_open_detected"] for c in checks), checks
+          if os.name != "nt":
+              assert all(c["bash_n"] != "BASH_UNAVAILABLE" for c in checks), checks
+          print("OK: Phase 2 15/15 parity and 9/9 bash -n differential invariant verified")
+          EOF
