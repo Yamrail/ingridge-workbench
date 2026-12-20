@@ -1,0 +1,15 @@
+{
+  "spec_id": "YR_NOCA_INGRIDGE_PHASE1_CLOSURE_AND_PHASE2_R001",
+  "step_id": "P1-CLOSE-02",
+  "measured_cpu": "Intel(R) Core(TM) i5-8250U CPU @ 1.60GHz",
+  "is_target_i5_8xxx": true,
+  "e2e_inv_05_note": "Recorded strictly on local measured_cpu; never generalized across CPU generations or full E2E effector execution.",
+  "parity_vectors_sha256": "8fc52028faea7368bcef1a4704919bffbaeb44c480eaad7037dd02e00bf458dd",
+  "canonical_sha256_match": true,
+  "runs": 21,
+  "total_20vec_wall_median_us": 13803.6,
+  "per_vector_median_us": 12,
+  "peak_rss_mb": 4.53,
+  "rss_measurement_method": "Win32 psapi.dll GetProcessMemoryInfo (PeakWorkingSetSize)",
+  "verdict": "PASS_LOCAL_BENCHMARK"
+}

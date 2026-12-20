@@ -1,0 +1,52 @@
+spec_id: YR_EXP01_GRAMMAR_V1
+version: "1.0.0"
+status: DRAFT_PENDING_I5_CLOSURE
+governance:
+  authority_effect: NONE
+  fail_mode: FAIL_CLOSED
+  unverified_action: HOLD_EXP01_AST_ORACLE_REQUIRED
+
+lexical_rules:
+  quotes:
+    single_quote: "Literal text; unclosed single quote triggers HOLD(COMPOUND_SHELL_UNAPPROVED)"
+    double_quote: "Interpolated text; $(, ${, and backtick inside double quotes trigger HOLD(COMPOUND_SHELL_UNAPPROVED); unclosed double quote triggers HOLD"
+    escape: "Backslash escapes next character outside single quotes; trailing dangling backslash triggers HOLD"
+  forbidden_control_chars:
+    - "\\0"
+    - "\\n"
+    - "\\r"
+  compound_operators_unquoted:
+    - "&&"
+    - "||"
+    - ";"
+    - "|"
+    - "&"
+    - "$("
+    - "${"
+    - "`"
+    - "("
+    - ")"
+    - ">>"
+    - "<<"
+    - ">&"
+    - "<&"
+    - ">"
+    - "<"
+  nested_shell_invocations:
+    unconditional_heads: ["eval", "exec", "source", "."]
+    flag_gated_heads:
+      executables: ["bash", "sh", "zsh", "dash", "ksh"]
+      forbidden_flags: ["-c", "-lc", "-ec"]
+
+budget_enforcement:
+  field: "D5.exp01_expanded_subaction_count"
+  type: "u64 (strict integer >= 1)"
+  overflow_or_invalid: "HOLD(input_malformed:NON_U64_ARITHMETIC_ERROR, HOLD_FLANGE_VIOLATION)"
+  exceeds_max_subactions: "HOLD(input_malformed:COMPOUND_SHELL_UNAPPROVED, HOLD_EXP01_AST_ORACLE_REQUIRED)"
+
+parser_differential_contract:
+  reference_oracle: "/bin/bash -n"
+  rule: >
+    Any input where /bin/bash -n fails syntax check, or where EXP-01 detects unclosed quotes,
+    ambiguous escapes, nested shell execution, redirection, substitution, or compound chaining,
+    MUST resolve to HOLD_EXP01_AST_ORACLE_REQUIRED (never fail-open).

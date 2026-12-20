@@ -1,0 +1,11 @@
+yr-flange-validator-phase1
+Copyright (c) 2026 Takehiro Otsu (YamRail / Ingridge)
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+
+This clean-room implementation references architectural interfaces and audit findings from:
+- NVIDIA-Labs Open Computer Agent (NOCA@ccf20b80), Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES (Apache-2.0)
+- NVIDIA OpenShell (ai-openshell/openshell@v0.1.4), Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES (Apache-2.0)
+
+Dependency policy: Zero external Cargo crates; zero GPL/AGPL dependencies (DEP-02 resolved).

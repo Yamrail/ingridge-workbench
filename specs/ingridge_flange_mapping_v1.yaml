@@ -1,0 +1,52 @@
+spec_id: YR_INGRIDGE_FLANGE_MAPPING_V1
+version: "1.0.0"
+status: LOCAL_ADAPTER_CONTRACT_PENDING_PRIVATE_CRATE_BINDING
+control_authority: "ingridge-gen-os (推論制御系の唯一の正本; 逸脱はすべて fail-closed)"
+license_policy: "Apache-2.0 (clean-room std-only adapter; zero private repo internals exported)"
+
+ingridge_gen_os_mapping:
+  - source_field: "ingridge_os.board_epoch"
+    type: "u64"
+    flange_target: "precondition (must equal expected_board_epoch)"
+    on_mismatch: "HOLD (geometry_violation:EPOCH_MISMATCH / HOLD_FLANGE_VIOLATION)"
+  - source_field: "ingridge_os.policy_epoch"
+    type: "u64"
+    flange_target: "flange.policy_epoch (must equal expected_policy_epoch)"
+    on_mismatch: "HOLD (geometry_violation:EPOCH_MISMATCH / HOLD_FLANGE_VIOLATION)"
+  - source_field: "ingridge_os.active_node_id"
+    type: "non-empty String"
+    flange_target: "precondition (bound active execution node)"
+    on_missing: "HOLD (input_malformed:SCHEMA_MISSING_FIELD / HOLD_FLANGE_VIOLATION)"
+  - source_field: "ingridge_os.to_sha256"
+    type: "hex64 lowercase"
+    flange_target: "flange.transition_sha256 & D2.execution_authority.bound_transition_sha256"
+    on_invalid: "HOLD (verification_insufficient:MISSING_TRANSITION_HASH / HOLD_UNBOUND_ACTION)"
+  - source_field: "ingridge_os.solo_two_step_status"
+    type: "closed_enum[NOT_REQUIRED_REVERSIBLE, PENDING_HUMAN_ONLY, SIGNOFF_VERIFIED_TWO_STEP]"
+    flange_target: "D2.target_approval.human_signoff_status"
+    on_unknown: "HOLD (input_malformed:UNKNOWN_CODE / HOLD_FLANGE_VIOLATION)"
+    on_irreversible_unverified: "HOLD (verification_insufficient:MISSING_TRANSITION_HASH / HOLD_UNBOUND_ACTION)"
+
+yr_atg_circuit_breaker_mapping:
+  - source_field: "circuit_breaker.state"
+    type: "closed_enum[CLOSED, TRIP, HALF_OPEN]"
+    flange_target: "D1.bandog_verdict (CLOSED->ALLOW, else HOLD) & D1.m1_monotonic_latched (state != CLOSED -> true)"
+    on_unknown: "HOLD (input_malformed:UNKNOWN_CODE / HOLD_FLANGE_VIOLATION)"
+  - source_field: "circuit_breaker.m1_monotonic_latched"
+    type: "bool"
+    flange_target: "D1.m1_monotonic_latched (monotonic OR with state != CLOSED)"
+    on_latched: "HOLD (safety_quarantine:MONOTONIC_GATE_BLOCKED_DOWNGRADE / HOLD_FLANGE_VIOLATION)"
+  - source_field: "circuit_breaker.trip_cause"
+    type: "closed_enum[NONE, TRIP_GEOMETRY_Q_CUBE, TRIP_KDOP_ANISOTROPY, TRIP_GATE_BUDGET_EXCEEDED, TRIP_SEARCH_BUDGET_EXCEEDED, TRIP_INVALID_INPUT]"
+    flange_target:
+      TRIP_GEOMETRY_Q_CUBE: "D4.geometry_violation"
+      TRIP_KDOP_ANISOTROPY: "D4.geometry_violation"
+      TRIP_GATE_BUDGET_EXCEEDED: "D4.resource_limit_violation"
+      TRIP_SEARCH_BUDGET_EXCEEDED: "D4.resource_limit_violation"
+      TRIP_INVALID_INPUT: "D4.input_malformed"
+      NONE: "D4.router_closed_code=OK (when state==CLOSED)"
+    on_unknown: "HOLD (input_malformed:UNKNOWN_CODE / HOLD_FLANGE_VIOLATION)"
+
+invariant_preservation:
+  enforced_by: "Direct delegation of mapped yr.flange.tensor.v1 to Phase 1 evaluate_input()"
+  preserved_invariants: ["TEST-01", "TEST-02", "TEST-03", "TEST-04", "TEST-05", "E2E-INV-01..07"]

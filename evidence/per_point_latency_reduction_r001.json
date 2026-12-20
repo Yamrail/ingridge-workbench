@@ -1,0 +1,45 @@
+{
+  "spec_id": "YR_NOCA_BRANCH_DEFECT_QUANTIFICATION_R001",
+  "epistemic_compliance": "E2E-INV-05 (measured i5-8250U Rust metrics strictly separated from modeled NOCA baseline)",
+  "measured": {
+    "hardware": "Intel(R) Core(TM) i5-8250U CPU @ 1.60GHz",
+    "source_receipts": [
+      "results/phase1_i5_benchmark_receipt.json (12 us median, 4.53 MB PeakWorkingSetSize)",
+      "results/phase2_parity_report.json (8 us median, 15/15 parity)"
+    ],
+    "i5_rust_phase1_median_us": 12.0,
+    "i5_rust_phase2_median_us": 8.0,
+    "i5_rust_peak_rss_mb": 4.53,
+    "n_folded_defects": 27,
+    "n_ast_branches_inside_27_defect_spans": 204,
+    "n_noca_gate_branches": 7557,
+    "n_rust_gate_branches": 134,
+    "n_rust_total_production_branches": 174,
+    "rust_measured_us_per_defect_point": 0.4444,
+    "rust_measured_us_per_defect_point_phase2": 0.2963,
+    "rust_measured_us_per_ast_branch_noca_gate_scope": 0.001588,
+    "rust_measured_us_per_ast_branch_defect_span_scope": 0.0588,
+    "branch_compression_ratio_gate_branches": 56.4,
+    "branch_compression_ratio_all_branches": 80.91,
+    "unv04_line_pin_status": "CLOSED_VERIFIED_IN_NOCA_CCF20B80"
+  },
+  "modeled": {
+    "tag": "modeled_delta (original NOCA Multipass+Docker+HTTP stack NOT live-benchmarked on i5-8250U)",
+    "scenarios": [
+      {
+        "scenario_id": "MODELED_HTTP_PYTHON_LOOPBACK_ONLY",
+        "noca_baseline_us_modeled": 15000.0,
+        "modeled_delta_total_us": 14988.0,
+        "modeled_reduction_us_per_folded_defect": 555.11,
+        "modeled_reduction_us_per_noca_gate_branch": 1.9833
+      },
+      {
+        "scenario_id": "MODELED_GUARDRAIL_CONTAINER_HOP",
+        "noca_baseline_us_modeled": 250000.0,
+        "modeled_delta_total_us": 249988.0,
+        "modeled_reduction_us_per_folded_defect": 9258.81,
+        "modeled_reduction_us_per_noca_gate_branch": 33.0803
+      }
+    ]
+  }
+}

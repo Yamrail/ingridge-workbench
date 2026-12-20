@@ -1,0 +1,199 @@
+{
+  "spec_id": "YR_NOCA_BRANCH_DEFECT_QUANTIFICATION_R001",
+  "noca_commit": "ccf20b80fa8633a611d3690a40a612aca763dc09",
+  "classification_basis": "AST node source statement text & AST kind only (zero directory/crate name leakage)",
+  "scope_files": {
+    "noca_go_non_test_files": 254,
+    "noca_python_non_test_files": 220,
+    "rust_production_gate_files": 3
+  },
+  "noca_total": {
+    "total_branches": 14079,
+    "gate_related_branches": 7557,
+    "other_plumbing_branches": 6522,
+    "by_category": {
+      "SECURITY_AND_AUTH_BRANCH": 657,
+      "STATE_AND_ERROR_BRANCH": 5639,
+      "EXECUTION_AND_SCOPE_BRANCH": 1261,
+      "OTHER_PLUMBING_BRANCH": 6522
+    },
+    "by_ast_kind": {
+      "CaseClause": 1027,
+      "ExceptHandler": 736,
+      "If": 4485,
+      "IfStmt": 6853,
+      "SelectStmt": 51,
+      "SwitchStmt": 240,
+      "Try": 666,
+      "TypeSwitchStmt": 21
+    }
+  },
+  "noca_go": {
+    "total_branches": 8192,
+    "gate_related_branches": 4716,
+    "other_plumbing_branches": 3476,
+    "by_category": {
+      "SECURITY_AND_AUTH_BRANCH": 406,
+      "STATE_AND_ERROR_BRANCH": 3479,
+      "EXECUTION_AND_SCOPE_BRANCH": 831,
+      "OTHER_PLUMBING_BRANCH": 3476
+    },
+    "by_ast_kind": {
+      "CaseClause": 1027,
+      "IfStmt": 6853,
+      "SelectStmt": 51,
+      "SwitchStmt": 240,
+      "TypeSwitchStmt": 21
+    }
+  },
+  "noca_python": {
+    "total_branches": 5887,
+    "gate_related_branches": 2841,
+    "other_plumbing_branches": 3046,
+    "by_category": {
+      "SECURITY_AND_AUTH_BRANCH": 251,
+      "STATE_AND_ERROR_BRANCH": 2160,
+      "EXECUTION_AND_SCOPE_BRANCH": 430,
+      "OTHER_PLUMBING_BRANCH": 3046
+    },
+    "by_ast_kind": {
+      "ExceptHandler": 736,
+      "If": 4485,
+      "Try": 666
+    }
+  },
+  "noca_by_subsystem": {
+    "cmd/": {
+      "total_branches": 949,
+      "gate_related_branches": 688,
+      "other_plumbing_branches": 261,
+      "by_category": {
+        "SECURITY_AND_AUTH_BRANCH": 32,
+        "STATE_AND_ERROR_BRANCH": 546,
+        "EXECUTION_AND_SCOPE_BRANCH": 110,
+        "OTHER_PLUMBING_BRANCH": 261
+      },
+      "by_ast_kind": {
+        "CaseClause": 43,
+        "IfStmt": 892,
+        "SelectStmt": 3,
+        "SwitchStmt": 10,
+        "TypeSwitchStmt": 1
+      }
+    },
+    "internal/": {
+      "total_branches": 7243,
+      "gate_related_branches": 4028,
+      "other_plumbing_branches": 3215,
+      "by_category": {
+        "SECURITY_AND_AUTH_BRANCH": 374,
+        "STATE_AND_ERROR_BRANCH": 2933,
+        "EXECUTION_AND_SCOPE_BRANCH": 721,
+        "OTHER_PLUMBING_BRANCH": 3215
+      },
+      "by_ast_kind": {
+        "CaseClause": 984,
+        "IfStmt": 5961,
+        "SelectStmt": 48,
+        "SwitchStmt": 230,
+        "TypeSwitchStmt": 20
+      }
+    },
+    "agent/src/noca_agent/": {
+      "total_branches": 1507,
+      "gate_related_branches": 859,
+      "other_plumbing_branches": 648,
+      "by_category": {
+        "SECURITY_AND_AUTH_BRANCH": 88,
+        "STATE_AND_ERROR_BRANCH": 598,
+        "EXECUTION_AND_SCOPE_BRANCH": 173,
+        "OTHER_PLUMBING_BRANCH": 648
+      },
+      "by_ast_kind": {
+        "ExceptHandler": 208,
+        "If": 1108,
+        "Try": 191
+      }
+    },
+    "controllers/terminal_controller/": {
+      "total_branches": 173,
+      "gate_related_branches": 77,
+      "other_plumbing_branches": 96,
+      "by_category": {
+        "SECURITY_AND_AUTH_BRANCH": 1,
+        "STATE_AND_ERROR_BRANCH": 60,
+        "EXECUTION_AND_SCOPE_BRANCH": 16,
+        "OTHER_PLUMBING_BRANCH": 96
+      },
+      "by_ast_kind": {
+        "ExceptHandler": 45,
+        "If": 91,
+        "Try": 37
+      }
+    },
+    "controllers/http_auth/": {
+      "total_branches": 13,
+      "gate_related_branches": 10,
+      "other_plumbing_branches": 3,
+      "by_category": {
+        "SECURITY_AND_AUTH_BRANCH": 8,
+        "STATE_AND_ERROR_BRANCH": 1,
+        "EXECUTION_AND_SCOPE_BRANCH": 1,
+        "OTHER_PLUMBING_BRANCH": 3
+      },
+      "by_ast_kind": {
+        "ExceptHandler": 1,
+        "If": 11,
+        "Try": 1
+      }
+    },
+    "controllers/browser_controller/": {
+      "total_branches": 334,
+      "gate_related_branches": 175,
+      "other_plumbing_branches": 159,
+      "by_category": {
+        "SECURITY_AND_AUTH_BRANCH": 0,
+        "STATE_AND_ERROR_BRANCH": 142,
+        "EXECUTION_AND_SCOPE_BRANCH": 33,
+        "OTHER_PLUMBING_BRANCH": 159
+      },
+      "by_ast_kind": {
+        "ExceptHandler": 89,
+        "If": 178,
+        "Try": 67
+      }
+    },
+    "controllers/computer_controller/": {
+      "total_branches": 3445,
+      "gate_related_branches": 1554,
+      "other_plumbing_branches": 1891,
+      "by_category": {
+        "SECURITY_AND_AUTH_BRANCH": 135,
+        "STATE_AND_ERROR_BRANCH": 1285,
+        "EXECUTION_AND_SCOPE_BRANCH": 134,
+        "OTHER_PLUMBING_BRANCH": 1891
+      },
+      "by_ast_kind": {
+        "ExceptHandler": 363,
+        "If": 2739,
+        "Try": 343
+      }
+    }
+  },
+  "folded_rust_gate_production": {
+    "total_branches": 174,
+    "gate_related_branches": 134,
+    "other_plumbing_branches": 40,
+    "by_category": {
+      "SECURITY_AND_AUTH_BRANCH": 6,
+      "STATE_AND_ERROR_BRANCH": 122,
+      "EXECUTION_AND_SCOPE_BRANCH": 6,
+      "OTHER_PLUMBING_BRANCH": 40
+    },
+    "by_ast_kind": {
+      "if": 101,
+      "match_arm": 65,
+      "try_op": 8
+    }
+  }
+}
