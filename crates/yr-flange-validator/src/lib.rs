@@ -76,30 +76,69 @@ impl<'a> Parser<'a> {
             Err(())
         }
     }
+    fn parse_hex4(&mut self) -> Result<u32, ()> {
+        let mut v: u32 = 0;
+        for _ in 0..4 {
+            let b = *self.b.get(self.i).ok_or(())?;
+            self.i += 1;
+            let d = match b {
+                b'0'..=b'9' => (b - b'0') as u32,
+                b'a'..=b'f' => (b - b'a' + 10) as u32,
+                b'A'..=b'F' => (b - b'A' + 10) as u32,
+                _ => return Err(()),
+            };
+            v = (v << 4) | d;
+        }
+        Ok(v)
+    }
     fn parse_str(&mut self) -> Result<String, ()> {
         if self.peek() != Some(b'"') {
             return Err(());
         }
         self.i += 1;
-        let mut out = String::new();
+        let mut out: Vec<u8> = Vec::new();
         while let Some(&ch) = self.b.get(self.i) {
             self.i += 1;
             match ch {
-                b'"' => return Ok(out),
+                b'"' => return String::from_utf8(out).map_err(|_| ()),
+                0x00..=0x1F => return Err(()),
                 b'\\' => {
                     let esc = *self.b.get(self.i).ok_or(())?;
                     self.i += 1;
                     match esc {
-                        b'"' => out.push('"'),
-                        b'\\' => out.push('\\'),
-                        b'/' => out.push('/'),
-                        b'n' => out.push('\n'),
-                        b'r' => out.push('\r'),
-                        b't' => out.push('\t'),
+                        b'"' => out.push(b'"'),
+                        b'\\' => out.push(b'\\'),
+                        b'/' => out.push(b'/'),
+                        b'b' => out.push(0x08),
+                        b'f' => out.push(0x0C),
+                        b'n' => out.push(b'\n'),
+                        b'r' => out.push(b'\r'),
+                        b't' => out.push(b'\t'),
+                        b'u' => {
+                            let hi = self.parse_hex4()?;
+                            let cp = if (0xD800..=0xDBFF).contains(&hi) {
+                                if self.b.get(self.i..self.i + 2) != Some(b"\\u") {
+                                    return Err(());
+                                }
+                                self.i += 2;
+                                let lo = self.parse_hex4()?;
+                                if !(0xDC00..=0xDFFF).contains(&lo) {
+                                    return Err(());
+                                }
+                                0x10000 + ((hi - 0xD800) << 10) + (lo - 0xDC00)
+                            } else if (0xDC00..=0xDFFF).contains(&hi) {
+                                return Err(());
+                            } else {
+                                hi
+                            };
+                            let c = char::from_u32(cp).ok_or(())?;
+                            let mut ubuf = [0u8; 4];
+                            out.extend_from_slice(c.encode_utf8(&mut ubuf).as_bytes());
+                        }
                         _ => return Err(()),
                     }
                 }
-                _ => out.push(ch as char),
+                _ => out.push(ch),
             }
         }
         Err(())
@@ -180,6 +219,9 @@ impl<'a> Parser<'a> {
             }
             self.i += 1;
             let v = self.parse_val()?;
+            if map.contains_key(&k) {
+                return Err(());
+            }
             map.insert(k, v);
             self.skip_ws();
             match self.peek() {
